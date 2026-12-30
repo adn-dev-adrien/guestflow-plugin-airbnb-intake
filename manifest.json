@@ -1,7 +1,7 @@
 {
   "id": "airbnb-intake",
   "name": "Saisie Airbnb",
-  "version": "1.8.1",
+  "version": "1.9.0",
   "description": "Remplit les fiches Airbnb depuis le mail « Réservation confirmée ».",
   "icon": "mail",
   "group": "sales-channels",
@@ -12,7 +12,7 @@
   ],
   "requires": [],
   "guestflow": ">=3.18.0",
-  "sdk": "^2.99.0",
+  "sdk": "^2.100.0",
   "changelog": {
     "1.0.0": [
       "Première version publiée en paquet, pour le SDK 2 de GuestFlow : le mail « Réservation confirmée » d’Airbnb remplit la fiche iCal (voyageur, groupe, code de confirmation, message et « Paiement plateforme »).",
@@ -142,6 +142,10 @@
     "1.8.1": [
       "Dates annulées puis réservées à nouveau : seul le mail de la dernière réservation remplit la fiche.",
       "Demande le SDK 2.99.0 de GuestFlow."
+    ],
+    "1.9.0": [
+      "Le mail est relevé à l’arrivée de la réservation dans le calendrier, et non plus à intervalle fixe ; le réglage « Relève toutes les (heures) » disparaît.",
+      "Demande le SDK 2.100.0 de GuestFlow."
     ]
   }
 }
