@@ -9,17 +9,13 @@ const sdk = require('../sdk');
 const { table, buildContactModel, contactMigrations } = require('./intakesModel');
 const { createContactService } = require('./contactService');
 const { buildUserscript } = require('./userscript');
-const { createIntakeService } = require('./intakeService');
+const { createIntakeService, isAirbnb } = require('./intakeService');
 const { listingIdOf, detectedFromIcal, listingPairs } = require('./listings');
 const { createStayCodeResolver } = require('./stayCodeResolver');
 const scheduledMessages = require('./scheduledMessages');
 
 const id = 'airbnb-intake';
 
-const validateHours = (v) => {
-  const n = Number(v);
-  return Number.isInteger(n) && n >= 1 && n <= 24 ? null : 'Une fréquence entre 1 et 24 heures.';
-};
 const validateListings = (v) => {
   try {
     const map = JSON.parse(v || '{}');
@@ -38,7 +34,6 @@ function register(ctx) {
     { key: 'senderAddress', supportLocked: true, default: 'automated@airbnb.com' },
     { key: 'imapHost', supportLocked: true, default: '', validate: (v) => (!v || sdk.mailbox.resolveImapHost(ctx.core.settings.mailbox().host, v) === String(v).trim().toLowerCase() ? null : 'Un serveur du même domaine que le serveur d’envoi.') },
     { key: 'imapPort', supportLocked: true, default: '993' },
-    { key: 'pollEveryHours', default: '3', validate: validateHours },
     { key: 'listings', default: '{}', validate: validateMap },
     { key: 'autoApply', default: '1' },
     { key: 'senderDomains', supportLocked: true, default: '' },
@@ -93,7 +88,7 @@ function register(ctx) {
     },
   });
 
-  // Rule 31(c) — the guard lives in the SDK mount (specs/plugins/sdk-mail-intake-base.md rule 5); rule 2 — every `pollEveryHours`.
+  // Rule 31(c) — the guard lives in the SDK mount (specs/plugins/sdk-mail-intake-base.md rule 5); rule 2 — the mailbox is read when the calendar brings a booking.
   const { service, runPass } = sdk.mailIntake.mount(ctx, {
     table,
     path: '/api/airbnb-intake',
@@ -101,6 +96,7 @@ function register(ctx) {
     bootDelayMs: 3 * 60 * 1000,
     dataLabel: (n) => (n > 1 ? `${n} mails Airbnb lus` : '1 mail Airbnb lu'),
     createService,
+    isPlatform: isAirbnb,
     extraTables: ['airbnb_message_copies'],
     mailboxInfo: () => ({ detected: Object.fromEntries(Object.entries(detectedListings()).map(([propertyId, ids]) => [propertyId, ids[0]])) }),
   });
