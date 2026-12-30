@@ -97,6 +97,7 @@ function register(ctx) {
     dataLabel: (n) => (n > 1 ? `${n} mails Airbnb lus` : '1 mail Airbnb lu'),
     createService,
     isPlatform: isAirbnb,
+    mappingKey: 'listings',
     extraTables: ['airbnb_message_copies'],
     mailboxInfo: () => ({ detected: Object.fromEntries(Object.entries(detectedListings()).map(([propertyId, ids]) => [propertyId, ids[0]])) }),
   });
